@@ -29,16 +29,16 @@ public class Servico {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 120)
+    @Column(nullable = false, columnDefinition = "text")
     private String nome;
 
-    @Column(nullable = false, length = 500)
+    @Column(nullable = false, columnDefinition = "text")
     private String descricao;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal preco;
 
-    @Column(nullable = false, length = 80)
+    @Column(nullable = false, columnDefinition = "text")
     private String categoria;
 
     @Column(nullable = false)

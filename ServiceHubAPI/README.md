@@ -1,4 +1,4 @@
-# ServiceHub API
+﻿# ServiceHub API
 
 ServiceHub API é uma API REST para gerenciamento de serviços, desenvolvida em Java com Spring Boot. O projeto tem como objetivo permitir o cadastro, consulta, atualização e exclusão de serviços, seguindo boas práticas de arquitetura e documentação.
 
@@ -41,18 +41,13 @@ Antes de rodar o projeto, certifique-se de que você tenha instalado:
 
 ## Configuração do banco de dados
 
-No arquivo `src/main/resources/application.properties`, configure a conexão com o PostgreSQL:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/servicehub
-spring.datasource.username=postgres
-spring.datasource.password=123456
-spring.datasource.driver-class-name=org.postgresql.Driver
-```
-
-Crie o banco de dados `servicehub` no PostgreSQL antes de iniciar a aplicação.
+A aplicação lê a URL, o usuário e a senha do banco pelas variáveis `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`. Ao executar localmente, configure essas variáveis para a instância PostgreSQL disponível.
 
 ## Rodando localmente
+
+### Executando os testes
+
+Execute `mvn test` dentro de `ServiceHubAPI`. Os testes de integração usam o perfil `test` e um banco H2 em memória, sem exigir uma instância PostgreSQL.
 
 ### Opção 1: via Maven
 
@@ -77,20 +72,24 @@ java -jar target/ServiceHubAPI-0.0.1-SNAPSHOT.jar
 
 ### Opção 3: via Docker Compose
 
-Na raiz do projeto, execute:
+Copie `ServiceHubAPI/.env.example` para `ServiceHubAPI/.env` e configure uma senha forte e exclusiva em `DB_PASSWORD`. O arquivo `.env` local está ignorado pelo Git. Em seguida, a partir de `ServiceHubAPI`, execute:
 
 ```bash
-docker-compose up --build
+docker compose up --build -d
 ```
 
-Esse comando irá subir:
-- PostgreSQL na porta `5432`
-- API Spring Boot na porta `8080`
+O Compose sobe a API na porta `SERVER_PORT` (8080 por padrão) e o PostgreSQL 15 numa rede bridge interna, sem publicar a porta do banco no host. Os dados do PostgreSQL persistem no volume nomeado `postgres_data`. A API só inicia depois que a verificação de saúde do banco passar.
 
-Para encerrar os containers:
+Para ver os logs:
 
 ```bash
-docker-compose down
+docker compose logs -f
+```
+
+Para encerrar os containers sem apagar os dados:
+
+```bash
+docker compose down
 ```
 
 ## Documentação Swagger
@@ -106,6 +105,10 @@ A API também expõe a documentação OpenAPI em:
 ```text
 http://localhost:8080/v3/api-docs
 ```
+
+## Segurança
+
+A API usa HTTP Basic sem estado. As rotas `/api/auth/**`, `/swagger-ui/**`, `/v3/api-docs/**` e `/graphql/**` são públicas; as demais exigem autenticação. Criar, atualizar e excluir serviços exige a role `ADMIN`. `SecurityConfig` disponibiliza BCrypt para armazenamento de senhas; o provedor de usuários e a atribuição de roles devem ser configurados para o ambiente de implantação.
 
 ## Endpoints principais
 

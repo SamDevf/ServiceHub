@@ -6,6 +6,8 @@ import com.servicehub.api.exception.ResourceNotFoundException;
 import com.servicehub.api.model.Servico;
 import com.servicehub.api.repository.ServicoRepository;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.text.StringEscapeUtils;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,12 +20,13 @@ public class ServicoService {
     private final ServicoRepository servicoRepository;
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ServicoResponseDTO criarServico(ServicoRequestDTO request) {
         Servico servico = Servico.builder()
-                .nome(request.nome())
-                .descricao(request.descricao())
+                .nome(escapeText(request.nome()))
+                .descricao(escapeText(request.descricao()))
                 .preco(request.preco())
-                .categoria(request.categoria())
+                .categoria(escapeText(request.categoria()))
                 .ativo(request.ativo())
                 .build();
 
@@ -46,14 +49,15 @@ public class ServicoService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ServicoResponseDTO atualizarServico(Long id, ServicoRequestDTO request) {
         Servico servico = servicoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Serviço não encontrado com ID: " + id));
 
-        servico.setNome(request.nome());
-        servico.setDescricao(request.descricao());
+        servico.setNome(escapeText(request.nome()));
+        servico.setDescricao(escapeText(request.descricao()));
         servico.setPreco(request.preco());
-        servico.setCategoria(request.categoria());
+        servico.setCategoria(escapeText(request.categoria()));
         servico.setAtivo(request.ativo());
 
         Servico atualizado = servicoRepository.save(servico);
@@ -61,6 +65,7 @@ public class ServicoService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public void deletarServico(Long id) {
         if (!servicoRepository.existsById(id)) {
             throw new ResourceNotFoundException("Serviço não encontrado com ID: " + id);
@@ -78,5 +83,9 @@ public class ServicoService {
                 servico.getAtivo(),
                 servico.getDataCriacao()
         );
+    }
+
+    private String escapeText(String text) {
+        return StringEscapeUtils.escapeHtml4(text);
     }
 }

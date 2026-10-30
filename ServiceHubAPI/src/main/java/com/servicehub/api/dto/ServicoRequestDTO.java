@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -28,6 +29,8 @@ public record ServicoRequestDTO(
         @Schema(description = "Categoria do serviço", example = "Casa")
         @NotBlank(message = "A categoria não pode estar em branco")
         @Size(min = 2, max = 80, message = "A categoria deve ter entre 2 e 80 caracteres")
+        @Pattern(regexp = "^[\\p{L}\\p{M}\\p{N}\\s&'(),./+-]+$",
+                message = "A categoria contém caracteres inválidos")
         String categoria,
 
         @Schema(description = "Indica se o serviço está ativo para uso", example = "true")
