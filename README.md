@@ -1,123 +1,28 @@
-# ServiceHub API
+﻿# ServiceHub API
 
-ServiceHub API é uma API REST para gerenciamento de serviços, desenvolvida em Java com Spring Boot. O projeto tem como objetivo permitir o cadastro, consulta, atualização e exclusão de serviços, seguindo boas práticas de arquitetura e documentação.
+API Spring Boot com PostgreSQL para cadastro de clientes e prestadores, publicação de serviços, contratação e avaliações. O fluxo da bancada usa `/api/v1` com autenticação Bearer JWT.
 
-## Tecnologias utilizadas
+## Rodar para a bancada
 
-- Java 17
-- Spring Boot 3
-- Spring Web
-- Spring Data JPA
-- PostgreSQL
-- SpringDoc OpenAPI (Swagger UI)
-- Lombok
-- Maven
+Na raiz do repositório, com o Docker Desktop aberto:
 
-## Funcionalidades
-
-- Cadastro de serviços
-- Listagem de serviços
-- Busca por ID
-- Atualização de serviço
-- Exclusão de serviço
-- Documentação interativa via Swagger
-
-## Estrutura principal
-
-- `com.servicehub.api.controller` - Endpoints REST
-- `com.servicehub.api.service` - Lógica de negócio
-- `com.servicehub.api.repository` - Repositórios JPA
-- `com.servicehub.api.model` - Entidades
-- `com.servicehub.api.dto` - Objetos de entrada e saída
-- `com.servicehub.api.exception` - Tratamento global de exceções
-
-## Pré-requisitos
-
-Antes de rodar o projeto, certifique-se de que você tenha instalado:
-
-- Java 17+
-- Maven
-- PostgreSQL em execução
-
-## Configuração do banco de dados
-
-No arquivo `src/main/resources/application.properties`, configure a conexão com o PostgreSQL:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/servicehub
-spring.datasource.username=postgres
-spring.datasource.password=123456
-spring.datasource.driver-class-name=org.postgresql.Driver
+```sh
+docker compose up -d --build
 ```
 
-Crie o banco de dados `servicehub` no PostgreSQL antes de iniciar a aplicação.
+A API responde em `http://localhost:8090/api/v1/info`. O Swagger fica em `http://localhost:8090/swagger-ui.html`. O Compose já fornece a configuração local do PostgreSQL e o Flyway aplica as migrações na inicialização. `docker compose down` encerra os containers e preserva o volume do banco.
 
-## Rodando localmente
+Use a [bancada do professor](https://github.com/eduwinner/servicehub-api) em `http://localhost:5173` com a URL da API `http://localhost:8090`. O guia da bancada informa como registrar o nome, gerar o PDF e enviar ao AVA.
 
-### Opção 1: via Maven
+## Contrato da bancada
 
-Na raiz do projeto, execute:
+- `POST /api/v1/auth/register` cadastra `CLIENT` e `PROVIDER`. `POST /api/v1/auth/login` emite o JWT.
+- `POST /api/v1/services` permite publicação por prestador. `POST /api/v1/service-requests` cria uma ordem `PENDING` e fixa o preço atual do serviço.
+- `PATCH /api/v1/service-requests/{id}/status` aplica as transições da ordem. Após `COMPLETED`, o cliente pode avaliar em `POST /api/v1/service-requests/{id}/reviews`.
+- `GET /api/v1/services/{id}/reviews` retorna as avaliações públicas paginadas. Respostas de erro da bancada usam `application/problem+json`.
 
-```bash
-mvn spring-boot:run
-```
+## Banco externo e execução fora do Compose
 
-A aplicação iniciará em:
+Configure `DB_URL` em formato JDBC, `DB_USERNAME` e `DB_PASSWORD` no ambiente da API. Para um Web Service no Render, use `ServiceHubAPI` como diretório raiz, `./Dockerfile` como caminho do Dockerfile e `SERVER_PORT=10000`. Use o host interno quando a API e o banco estiverem na mesma região e workspace. Configure `JWT_SECRET` com pelo menos 32 bytes para manter a validade dos tokens entre reinicializações. Por padrão, a chave é gerada em memória a cada inicialização. `CORS_ALLOWED_ORIGINS` aceita uma lista de origens separadas por vírgula e inclui `http://localhost:5173` por padrão quando a variável é omitida.
 
-```text
-http://localhost:8080
-```
-
-### Opção 2: empacotar e executar
-
-```bash
-mvn clean package
-java -jar target/ServiceHubAPI-0.0.1-SNAPSHOT.jar
-```
-
-### Opção 3: via Docker Compose
-
-Na raiz do projeto, execute:
-
-```bash
-docker-compose up --build
-```
-
-Esse comando irá subir:
-- PostgreSQL na porta `5432`
-- API Spring Boot na porta `8080`
-
-Para encerrar os containers:
-
-```bash
-docker-compose down
-```
-
-## Documentação Swagger
-
-Após iniciar a aplicação, acesse a documentação interativa no navegador:
-
-```text
-http://localhost:8080/swagger-ui.html
-```
-
-A API também expõe a documentação OpenAPI em:
-
-```text
-http://localhost:8080/v3/api-docs
-```
-
-## Endpoints principais
-
-### Serviços
-
-- `POST /api/servicos` - Cadastrar serviço
-- `GET /api/servicos` - Listar serviços
-- `GET /api/servicos/{id}` - Buscar serviço por ID
-- `PUT /api/servicos/{id}` - Atualizar serviço
-- `DELETE /api/servicos/{id}` - Excluir serviço
-
-## Observações
-
-- O projeto já está preparado para uso com arquitetura em camadas, DTOs e tratamento de exceções.
-- As respostas HTTP seguem as boas práticas, retornando `201`, `200`, `204` e erro estruturado em `400` e `404`.
+Os testes Maven usam H2 em memória. Execute `mvn -f ServiceHubAPI/pom.xml test` na raiz, com Java 17 e Maven instalados.
