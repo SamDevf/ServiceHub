@@ -2,6 +2,20 @@
 
 API Spring Boot com PostgreSQL para cadastro de clientes e prestadores, publicação de serviços, contratação e avaliações. O fluxo da bancada usa `/api/v1` com autenticação Bearer JWT.
 
+## O que foi implementado
+
+- Cadastro de clientes e prestadores, login com JWT, senhas com hash BCrypt e autorização por papel e vínculo com o recurso.
+- Publicação de serviços pelo prestador e contratação pelo cliente. A ordem guarda o preço do serviço no momento da contratação.
+- Fluxo de ordens de `PENDING` até `COMPLETED`, com cancelamento antes do início e avaliação pública após a conclusão.
+- Respostas de erro em `application/problem+json`, CORS para a bancada em `http://localhost:5173` e documentação interativa via Swagger.
+- API e PostgreSQL no Docker Compose, com migrações Flyway e volume persistente. O projeto sobe na porta 8090 sem exigir um arquivo `.env`.
+
+## Resultado da bancada
+
+A bancada oficial aprovou **15 de 15 passos** em 8 de dezembro de 2026, com a API e o PostgreSQL rodando via Docker Compose. Os **12 testes Maven** também passaram. O código avaliado está na tag `etapa-final`.
+
+[Baixar o relatório original da bancada em PDF](docs/relatorio-bancada.pdf)
+
 ## Rodar para a bancada
 
 Na raiz do repositório, com o Docker Desktop aberto:
